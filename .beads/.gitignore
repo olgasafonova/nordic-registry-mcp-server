@@ -83,3 +83,9 @@ bd.db
 
 # Auto-import staging file (local-only, per-machine)
 .auto-import-issues.jsonl
+
+# Added by bd (missing required patterns)
+*.gate.lock*
+dolt-server-config.yaml
+http_target.json
+http_local_metadata.json
