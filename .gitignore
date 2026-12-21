@@ -50,6 +50,3 @@ notes/
 
 # Beads / Dolt files (added by bd init)
 .beads/proxieddb/
-
-# Beads / Dolt files (added by bd init)
-*.gate.lock*
