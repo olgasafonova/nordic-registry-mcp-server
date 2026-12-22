@@ -236,7 +236,7 @@ cd nordic-registry-mcp-server
 go build .
 ```
 
-Requires Go 1.24+
+Requires Go 1.26+
 
 ---
 

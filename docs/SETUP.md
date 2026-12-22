@@ -4,7 +4,7 @@ Get the Nordic Registry MCP Server running in under 5 minutes.
 
 ## Prerequisites
 
-- Go 1.21+ (only if building from source)
+- Go 1.26+ (only if building from source)
 - Claude Desktop, Claude Code, Cursor, or any MCP-compatible client
 
 ## Installation

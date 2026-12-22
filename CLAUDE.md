@@ -11,14 +11,20 @@ go test ./...           # Run tests
 ## Project Structure
 ```
 internal/
+├── base/               # Shared HTTP client (retries, rate-limit slots)
+├── errors/             # Shared error types
 ├── infra/              # Infrastructure (circuit breaker, cache, dedup)
 │   ├── resilience.go   # CircuitBreaker, RequestDeduplicator
 │   └── cache.go        # LRU cache with TTL
-└── norway/             # Norway registry client (Brønnøysundregistrene)
-    ├── client.go       # API client with resilience
-    ├── types.go        # Response types (HAL format)
-    ├── args.go         # MCP argument types
-    └── mcp.go          # MCP result wrappers
+├── norway/             # Norway registry client (Brønnøysundregistrene)
+│   ├── client.go       # API client with resilience
+│   ├── types.go        # Response types (HAL format)
+│   ├── args.go         # MCP argument and result types
+│   ├── mcp.go          # MCP result wrappers
+│   └── validation.go   # Org number validation
+├── denmark/            # Denmark registry client (CVR), same file layout
+├── finland/            # Finland registry client (PRH), same file layout
+└── sweden/             # Sweden registry client (Bolagsverket, OAuth2), no validation.go
 
 tools/                  # MCP tool definitions
 ├── registry.go         # ToolSpec type

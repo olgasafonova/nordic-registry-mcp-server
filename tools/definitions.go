@@ -54,7 +54,7 @@ var AllTools = []ToolSpec{
 		Title:       "Batch Get Norwegian Companies",
 		Category:    "batch",
 		Country:     "norway",
-		Description: `Look up multiple companies at once (max 2000 org numbers). USE WHEN: you have a list of org numbers to validate or look up. More efficient than individual lookups. Returns company summaries and list of not_found entries. FAILS WHEN: any org number is not 9 digits (invalid entries are skipped, not failed).`,
+		Description: `Look up multiple companies at once (max 2000 org numbers). USE WHEN: you have a list of org numbers to validate or look up. More efficient than individual lookups. Returns company summaries and a not_found list of well-formed numbers the registry does not know. FAILS WHEN: any org number is not exactly 9 digits after spaces and dashes are removed (one malformed entry rejects the whole batch and nothing is looked up, so remove malformed numbers first), or the list has more than 2000 entries.`,
 		ReadOnly:    true,
 		OpenWorld:   true,
 	},
