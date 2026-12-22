@@ -339,7 +339,7 @@ Example: Searching "Nokia" returns 900+ results. Searching "Nokia Oyj" with comp
 
 ## Swedish Company Lookups
 
-Sweden has NO name search in this API - you must have the 10-digit organization number. Ask the user for the org number if not provided.
+Sweden has NO name search in this API - you must have the 10-digit organization number (or a 12-digit personal/coordination number). Ask the user for the org number if not provided.
 
 ### Get Swedish company details:
 "Get Swedish company 5560125790"
