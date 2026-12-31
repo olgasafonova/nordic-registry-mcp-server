@@ -400,7 +400,7 @@ func parseCSVList(s string) []string {
 		return nil
 	}
 	var list []string
-	for _, item := range strings.Split(s, ",") {
+	for item := range strings.SplitSeq(s, ",") {
 		item = strings.TrimSpace(item)
 		if item != "" {
 			list = append(list, item)

@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -380,8 +381,8 @@ func (s *SecurityMiddleware) ipFromForwardedFor(xff string) string {
 		return ""
 	}
 	ips := strings.Split(xff, ",")
-	for i := len(ips) - 1; i >= 0; i-- {
-		ip := strings.TrimSpace(ips[i])
+	for _, ip := range slices.Backward(ips) {
+		ip := strings.TrimSpace(ip)
 		if ip != "" && !s.isTrustedProxy(ip) {
 			return ip
 		}

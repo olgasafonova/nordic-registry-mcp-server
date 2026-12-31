@@ -187,7 +187,7 @@ func (c *Client) GetCompany(ctx context.Context, cvr string) (*Company, error) {
 	}
 
 	// Use deduplication to avoid duplicate requests for the same CVR
-	result, _, err := c.Dedup.Do(ctx, cacheKey, func() (interface{}, error) {
+	result, _, err := c.Dedup.Do(ctx, cacheKey, func() (any, error) {
 		params := url.Values{}
 		params.Set("vat", cvr)
 		params.Set("country", "dk")
@@ -215,7 +215,7 @@ func (c *Client) GetCompany(ctx context.Context, cvr string) (*Company, error) {
 }
 
 // doRequest performs an HTTP request using the base client infrastructure
-func (c *Client) doRequest(ctx context.Context, params url.Values, result interface{}) error {
+func (c *Client) doRequest(ctx context.Context, params url.Values, result any) error {
 	reqURL := c.baseURL + "?" + params.Encode()
 
 	body, statusCode, err := c.Client.DoRequest(ctx, base.RequestConfig{

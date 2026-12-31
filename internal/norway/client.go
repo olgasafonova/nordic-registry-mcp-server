@@ -190,7 +190,7 @@ func (c *Client) GetCompany(ctx context.Context, orgNumber string) (*Company, er
 	}
 
 	// Use deduplication to avoid duplicate requests for the same org number
-	result, _, err := c.Dedup.Do(ctx, cacheKey, func() (interface{}, error) {
+	result, _, err := c.Dedup.Do(ctx, cacheKey, func() (any, error) {
 		var company Company
 		if err := c.doRequest(ctx, "/enheter/"+orgNumber, nil, &company); err != nil {
 			return nil, err
@@ -317,7 +317,7 @@ func (c *Client) GetSubUnitUpdates(ctx context.Context, since time.Time, opts *U
 }
 
 // doRequest performs an HTTP request using the base client infrastructure
-func (c *Client) doRequest(ctx context.Context, path string, params url.Values, result interface{}) error {
+func (c *Client) doRequest(ctx context.Context, path string, params url.Values, result any) error {
 	// Build URL
 	reqURL := c.baseURL + path
 	if len(params) > 0 {
