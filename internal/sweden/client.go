@@ -330,6 +330,47 @@ func NormalizeOrgNumber(orgNumber string) string {
 	return strings.TrimSpace(orgNumber)
 }
 
+// cachedFetch describes a cache-backed POST: where to look in the cache,
+// which endpoint and body to send on a miss, how long to keep the result, and
+// what the response is called in a decoding error.
+type cachedFetch struct {
+	key      string
+	endpoint string
+	body     any
+	ttl      time.Duration
+	label    string
+}
+
+// getCached fetches a resource through the cache: return the cached value
+// when present, otherwise perform the request once for all concurrent callers
+// and cache the result.
+func getCached[T any](ctx context.Context, c *Client, req cachedFetch) (*T, error) {
+	if cached, ok := c.cache.Get(req.key); ok {
+		if result, ok := cached.(*T); ok {
+			return result, nil
+		}
+	}
+
+	result, _, err := c.dedup.Do(ctx, req.key, func() (any, error) {
+		respBody, err := c.doRequest(ctx, http.MethodPost, req.endpoint, req.body)
+		if err != nil {
+			return nil, err
+		}
+
+		var result T
+		if err := json.Unmarshal(respBody, &result); err != nil {
+			return nil, fmt.Errorf("sweden: decoding %s response: %w", req.label, err)
+		}
+
+		c.cache.Set(req.key, &result, req.ttl)
+		return &result, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return result.(*T), nil
+}
+
 // GetCompany retrieves company information by organization number.
 func (c *Client) GetCompany(ctx context.Context, orgNumber string) (*OrganisationerSvar, error) {
 	orgNumber = NormalizeOrgNumber(orgNumber)
@@ -337,40 +378,13 @@ func (c *Client) GetCompany(ctx context.Context, orgNumber string) (*Organisatio
 		return nil, errors.New("sweden: organization number is required")
 	}
 
-	// Check cache
-	cacheKey := "company:" + orgNumber
-	if cached, ok := c.cache.Get(cacheKey); ok {
-		if result, ok := cached.(*OrganisationerSvar); ok {
-			return result, nil
-		}
-	}
-
-	// Deduplicate concurrent requests
-	result, _, err := c.dedup.Do(ctx, cacheKey, func() (any, error) {
-		reqBody := OrganisationerBegaran{
-			Identitetsbeteckning: orgNumber,
-		}
-
-		respBody, err := c.doRequest(ctx, http.MethodPost, "/organisationer", reqBody)
-		if err != nil {
-			return nil, err
-		}
-
-		var result OrganisationerSvar
-		if err := json.Unmarshal(respBody, &result); err != nil {
-			return nil, fmt.Errorf("sweden: decoding company response: %w", err)
-		}
-
-		// Cache the result
-		c.cache.Set(cacheKey, &result, companyCacheTTL)
-
-		return &result, nil
+	return getCached[OrganisationerSvar](ctx, c, cachedFetch{
+		key:      "company:" + orgNumber,
+		endpoint: "/organisationer",
+		body:     OrganisationerBegaran{Identitetsbeteckning: orgNumber},
+		ttl:      companyCacheTTL,
+		label:    "company",
 	})
-
-	if err != nil {
-		return nil, err
-	}
-	return result.(*OrganisationerSvar), nil
 }
 
 // IsAlive checks if the API is available.

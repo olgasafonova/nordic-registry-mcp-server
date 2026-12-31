@@ -2,7 +2,6 @@ package sweden
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -17,40 +16,13 @@ func (c *Client) GetDocumentList(ctx context.Context, orgNumber string) (*Dokume
 		return nil, errors.New("sweden: organization number is required")
 	}
 
-	// Check cache
-	cacheKey := "doclist:" + orgNumber
-	if cached, ok := c.cache.Get(cacheKey); ok {
-		if result, ok := cached.(*DokumentlistaSvar); ok {
-			return result, nil
-		}
-	}
-
-	// Deduplicate concurrent requests
-	result, _, err := c.dedup.Do(ctx, cacheKey, func() (any, error) {
-		reqBody := DokumentlistaBegaran{
-			Identitetsbeteckning: orgNumber,
-		}
-
-		respBody, err := c.doRequest(ctx, http.MethodPost, "/dokumentlista", reqBody)
-		if err != nil {
-			return nil, err
-		}
-
-		var result DokumentlistaSvar
-		if err := json.Unmarshal(respBody, &result); err != nil {
-			return nil, fmt.Errorf("sweden: decoding document list response: %w", err)
-		}
-
-		// Cache the result
-		c.cache.Set(cacheKey, &result, documentCacheTTL)
-
-		return &result, nil
+	return getCached[DokumentlistaSvar](ctx, c, cachedFetch{
+		key:      "doclist:" + orgNumber,
+		endpoint: "/dokumentlista",
+		body:     DokumentlistaBegaran{Identitetsbeteckning: orgNumber},
+		ttl:      documentCacheTTL,
+		label:    "document list",
 	})
-
-	if err != nil {
-		return nil, err
-	}
-	return result.(*DokumentlistaSvar), nil
 }
 
 // DownloadDocument downloads an annual report by document ID.
