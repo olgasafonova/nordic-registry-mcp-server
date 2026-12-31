@@ -25,9 +25,9 @@ import (
 // attacker server set up to receive the redirected request never
 // receives anything.
 func TestHTTPClient_Refuses307_NoCredentialLeak(t *testing.T) {
-	var attackerHits int32
+	var attackerHits atomic.Int32
 	attacker := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		atomic.AddInt32(&attackerHits, 1)
+		attackerHits.Add(1)
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer attacker.Close()
@@ -69,7 +69,7 @@ func TestHTTPClient_Refuses307_NoCredentialLeak(t *testing.T) {
 	if resp.StatusCode != http.StatusTemporaryRedirect {
 		t.Errorf("expected status %d, got %d (CheckRedirect didn't short-circuit)", http.StatusTemporaryRedirect, resp.StatusCode)
 	}
-	if hits := atomic.LoadInt32(&attackerHits); hits != 0 {
+	if hits := attackerHits.Load(); hits != 0 {
 		t.Errorf("attacker received %d requests; expected 0 (CheckRedirect must refuse)", hits)
 	}
 }

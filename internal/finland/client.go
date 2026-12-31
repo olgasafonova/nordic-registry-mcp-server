@@ -107,7 +107,7 @@ func (c *Client) SearchCompanies(ctx context.Context, args SearchCompaniesArgs) 
 	}
 
 	// Deduplicate concurrent requests
-	result, _, err := c.Dedup.Do(ctx, cacheKey, func() (interface{}, error) {
+	result, _, err := c.Dedup.Do(ctx, cacheKey, func() (any, error) {
 		return c.doSearch(ctx, params)
 	})
 	if err != nil {
@@ -156,7 +156,7 @@ func (c *Client) GetCompany(ctx context.Context, businessID string) (*Company, e
 	}
 
 	// Deduplicate concurrent requests
-	result, _, err := c.Dedup.Do(ctx, cacheKey, func() (interface{}, error) {
+	result, _, err := c.Dedup.Do(ctx, cacheKey, func() (any, error) {
 		return c.doGetCompany(ctx, normalized)
 	})
 	if err != nil {
